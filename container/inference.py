@@ -34,14 +34,6 @@ def reconstruct(
     # The model's weights are float32: integer or float64 series would fail
     ids, series = list(series), [s.float() for s in series.values()]
 
-    for id, s in zip(ids, series):
-        # Missing or infinite values are not supported
-        if not torch.isfinite(s).all():
-            raise ValueError(f"Series {id}: missing (NaN) or infinite values are not supported.")
-        # Each series must fill at least one full window
-        if len(s) < SEQ_LEN:
-            raise ValueError(f"Series {id}: need at least {SEQ_LEN} time steps, got {len(s)}.")
-
     # Window starts of each series: one every `stride` steps, and the last window ends
     # at the end of the series, so no window needs padding
     starts = [
@@ -94,25 +86,39 @@ def model_fn(model_dir):
 
 def input_fn(input_data, content_type):
     '''
-    Load the data: long-format CSV text with columns id, timestamp, value.
+    Load the data: long-format CSV text with columns id, time, value.
     '''
+    if content_type != "text/csv":
+        raise ValueError(f"Unsupported content type: {content_type}. Expected text/csv.")
+
+    # Decode the request into CSV text
     if isinstance(input_data, (bytes, bytearray)):
         input_data = input_data.decode("utf-8")
-    return pd.read_csv(io.StringIO(input_data), dtype={"id": str}, parse_dates=["timestamp"])
+
+    # Read the CSV text into a data frame
+    data = pd.read_csv(
+        io.StringIO(input_data),
+        usecols=["id", "time", "value"],
+        dtype={"id": str, "value": float}
+    )
+    data["time"] = pd.to_datetime(data["time"])
+
+    # Make sure that the input data does not include missing values and
+    # that each time series spans at least SEQ_LEN time steps
+    if data.isna().any().any():
+        raise ValueError("Missing ids, times or values are not supported.")
+
+    if not data.groupby("id")["time"].nunique().min() >= SEQ_LEN:
+        raise ValueError(f"Each time series needs at least {SEQ_LEN} time steps.")
+
+    return data
 
 def predict_fn(data, model):
     '''
-    Reconstruct each time series.
+    Run the model and generate the predictions.
     '''
-    if data.empty:
-        raise ValueError("The data contains no rows.")
-
-    # Rows without an id would be left out of every series
-    if data["id"].isna().any():
-        raise ValueError("Missing ids are not supported.")
-
     # Put the rows of each time series in time order: each id is then a contiguous block
-    data = data.sort_values(["id", "timestamp"]).reset_index(drop=True)
+    data = data.sort_values(["id", "time"]).reset_index(drop=True)
 
     # One univariate tensor per time series, keyed by id, in row order
     series = {
@@ -127,8 +133,12 @@ def predict_fn(data, model):
 
 def output_fn(prediction, accept):
     '''
-    Return the predictions: CSV text with columns id, timestamp, value, reconstruction.
+    Return the predictions: CSV text with columns id, time, value, reconstruction.
     '''
+    if accept != "text/csv":
+        raise ValueError(f"Unsupported accept type: {accept}. Expected text/csv.")
+
+    # Write the data frame to CSV text
     csv_buffer = io.StringIO()
     prediction.to_csv(csv_buffer, index=False)
     return csv_buffer.getvalue()

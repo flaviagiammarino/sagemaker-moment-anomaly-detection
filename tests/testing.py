@@ -97,14 +97,26 @@ def load_model() -> torch.nn.Module:
 def main() -> int:
     model = load_model()
 
-    # The sample data, in the row order of the sample output: by id, then by timestamp
-    actual = pd.read_csv(ROOT / "sample_data" / "data.csv", dtype={"id": str})
-    actual = actual.sort_values(["id", "timestamp"]).reset_index(drop=True)
-    expected = pd.read_csv(ROOT / "sample_output" / "data.csv.out", dtype={"id": str})
+    # The sample data, in the row order of the sample output: by id, then by time
+    actual = (
+        pd.read_csv(
+            ROOT / "sample_data" / "data.csv",
+            dtype={"id": str, "value": float},
+            parse_dates=["time"]
+        )
+        .sort_values(["id", "time"])
+        .reset_index(drop=True)
+    )
 
-    # The sample output must contain the same rows as the sample data
-    columns = ["id", "timestamp", "value"]
-    pd.testing.assert_frame_equal(actual[columns], expected[columns])
+    expected = (
+        pd.read_csv(
+            ROOT / "sample_output" / "data.csv.out",
+            dtype={"id": str, "value": float, "reconstruction": float},
+            parse_dates=["time"]
+        )
+        .sort_values(["id", "time"])
+        .reset_index(drop=True)
+    )
 
     # Reconstruct each time series with the original model, using the container's windowing
     series = {

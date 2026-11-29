@@ -44,10 +44,10 @@ The model is deployed in three steps.
 
 The input is a CSV text (`text/csv`) containing the time series in long format, 
 with one row per time step, and with the following columns: `id`, the identifier of the time series, 
-`timestamp`, the time stamp, and `value`, the observed value.
+`time`, the time stamp, and `value`, the observed value.
 
 ```csv
-id,timestamp,value
+id,time,value
 A,2026-01-01 00:00:00,26
 A,2026-01-01 00:30:00,28
 ...
@@ -61,11 +61,11 @@ C,2026-01-01 00:30:00,61
 
 ### Output
 
-The output is a CSV text (`text/csv`) containing the `id`, `timestamp` and `value` columns from the input, 
+The output is a CSV text (`text/csv`) containing the `id`, `time` and `value` columns from the input, 
 and an additional `reconstruction` column with the reconstructed value.
 
 ```csv
-id,timestamp,value,reconstruction 
+id,time,value,reconstruction 
 A,2026-01-01 00:00:00,26,21.56 
 A,2026-01-01 00:30:00,28,22.41 
 ...
