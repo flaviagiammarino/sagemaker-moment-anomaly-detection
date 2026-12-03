@@ -65,15 +65,15 @@ The output is a CSV text (`text/csv`) containing the `id`, `time` and `value` co
 and an additional `reconstruction` column with the reconstructed value.
 
 ```csv
-id,time,value,reconstruction 
-A,2026-01-01 00:00:00,26,21.56 
-A,2026-01-01 00:30:00,28,22.41 
+id,time,value,reconstruction
+A,2026-01-01 00:00:00,26.0,21.563078
+A,2026-01-01 00:30:00,28.0,22.405014
 ...
-B,2026-01-01 00:00:00,45,40.67 
-B,2026-01-01 00:30:00,45,41.46 
+B,2026-01-01 00:00:00,45.0,40.672478
+B,2026-01-01 00:30:00,45.0,41.461456
 ...
-C,2026-01-01 00:00:00,69,61.50 
-C,2026-01-01 00:30:00,61,62.42 
+C,2026-01-01 00:00:00,69.0,61.503246
+C,2026-01-01 00:30:00,61.0,62.4181
 ...
 ```
 
@@ -82,7 +82,7 @@ C,2026-01-01 00:30:00,61,62.42
 - Each time series is split into windows of 512 time steps that start every 128 time steps, so that consecutive windows overlap.
   Each time step is therefore reconstructed several times, at different positions in the window, and averaging these reconstructions makes them more stable, 
   as they depend less on where the time step falls in the window, for example near its edges, where it only has context on one side.
-- The time series must be complete, without missing or infinite values, and must have at least 512 time steps, so that it fills at least one window.
+- The time series must be complete, without missing values, and must have at least 512 time steps, so that it fills at least one window.
   MOMENT can impute missing values, but this is not implemented in this repository, as the anomaly score is the difference between the observed and the reconstructed values, 
   and a missing value, which has no observed value, has no anomaly score.
 
