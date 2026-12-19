@@ -5,7 +5,7 @@ It implements inference from CSV data and supports both GPU and multi-GPU instan
 The Docker image is built by extending the AWS Deep Learning Container for PyTorch 2.5.1 GPU inference (Python 3.11, CUDA 12.4) and 
 includes software licensed under the [MIT License](https://github.com/moment-timeseries-foundation-model/moment/blob/main/LICENSE).
 
-![Architecture diagram](https://flavia-giammarino-blog.s3.eu-west-2.amazonaws.com/sagemaker-moment-anomaly-detection/moment-aws-architecture.png)
+![Architecture diagram](https://flavia-giammarino.s3.eu-west-2.amazonaws.com/sagemaker-moment-anomaly-detection/aws-architecture.png)
 
 ## Deployment
 
